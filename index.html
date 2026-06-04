@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QSR 6-Store Portfolio Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--green:#009B3A;--green-dark:#007A2E;--green-light:#E8F5EE;
+--yellow:#FFC600;--yellow-dark:#E5B200;
+--bg:#F2F4F6;--white:#FFFFFF;--text:#1C1C1C;--text-mid:#555;--text-light:#888;
+--good:#1E8C3A;--warn:#C97C00;--danger:#C0392B;--info:#1565C0;
+--shadow:0 2px 10px rgba(0,0,0,0.07);--r:14px;--rs:10px
+}
+body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);max-width:420px;margin:0 auto;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.hdr{background:linear-gradient(150deg,var(--green-dark) 0%,var(--green) 100%);padding:14px 16px 12px;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand-icon{background:var(--yellow);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;color:var(--green-dark);letter-spacing:-0.5px}
+.brand-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;color:#fff;letter-spacing:0.3px}
+.alert-pill{background:#C0392B;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+.hdr-sub{color:rgba(255,255,255,0.72);font-size:11px;font-weight:500}
+
+/* CONTENT */
+.content{padding:14px 14px 88px}
+.section{display:none}.section.active{display:block}
+
+/* SECTION HEADING */
+.sec-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;color:var(--text);display:inline-block;border-bottom:3px solid var(--yellow);padding-bottom:4px;margin-bottom:14px}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.card-hdr{padding:12px 14px 10px;border-bottom:1px solid #F0F0F0;display:flex;justify-content:space-between;align-items:center}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:0.4px}
+.card-body{padding:12px 14px}
+.card-body-np{padding:0}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--white);border-radius:var(--rs);padding:12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.gr::before{background:var(--good)}.kpi.yw::before{background:var(--warn)}.kpi.rd::before{background:var(--danger)}.kpi.bl::before{background:var(--info)}
+.kpi-lbl{font-size:10px;color:var(--text-light);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px}
+.kpi-val{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--text);line-height:1;margin-bottom:3px}
+.kpi-sub{font-size:11px;font-weight:700}
+.kpi-sub.up{color:var(--good)}.kpi-sub.yw{color:var(--warn)}.kpi-sub.rd{color:var(--danger)}
+
+/* RISK BANNER */
+.risk-banner{background:#FFF8E6;border:1px solid #FFDA6A;border-radius:var(--rs);padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.risk-lbl{font-size:12px;font-weight:700;color:#5C3D00}
+.risk-val{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:#5C3D00}
+
+/* AI BOX */
+.ai-box{background:#E8F5EE;border:1px solid #A8D5B5;border-radius:var(--rs);padding:11px 13px;margin-bottom:12px}
+.ai-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--green-dark);margin-bottom:5px}
+.ai-text{font-size:12px;color:#1B5E20;line-height:1.5}
+
+/* STORE CARD */
+.store-card{background:var(--white);border-radius:var(--rs);margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer}
+.store-hdr{padding:11px 13px;display:flex;justify-content:space-between;align-items:center}
+.store-info{display:flex;align-items:center;gap:9px}
+.store-num{background:var(--green);color:#fff;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;flex-shrink:0}
+.store-name{font-weight:700;font-size:14px;margin-bottom:1px}
+.store-sales{font-size:11px;color:var(--text-light)}
+.store-right{display:flex;align-items:center;gap:7px}
+.badge{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-gr{background:#D4EDDA;color:#145A24}.badge-yw{background:#FFF3CD;color:#7A5000}.badge-rd{background:#F8D7DA;color:#6E1212}
+.chevron{font-size:12px;color:var(--text-light);transition:transform 0.2s;display:inline-block}
+.chevron.open{transform:rotate(180deg)}
+.store-details{display:none;padding:11px 13px;border-top:1px solid #F5F5F5}
+.store-details.open{display:block}
+.store-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.metric{text-align:center}
+.metric-lbl{font-size:10px;color:var(--text-light);font-weight:700;text-transform:uppercase;margin-bottom:3px}
+.metric-val{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900}
+.metric-val.gr{color:var(--good)}.metric-val.yw{color:var(--warn)}.metric-val.rd{color:var(--danger)}
+.store-note{font-size:11px;font-weight:600;padding:6px 9px;border-radius:6px}
+.note-gr{background:#D4EDDA;color:#145A24}.note-yw{background:#FFF3CD;color:#7A5000}.note-rd{background:#F8D7DA;color:#6E1212}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{background:var(--green);color:#fff;padding:8px 6px;text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.3px;white-space:nowrap}
+tbody tr:nth-child(even){background:#F9FBF9}
+tbody td{padding:7px 6px;border-bottom:1px solid #F0F0F0;white-space:nowrap}
+.var-rd{color:var(--danger);font-weight:800}.var-yw{color:var(--warn);font-weight:700}.var-gr{color:var(--good)}
+
+/* EXCEPTION ITEMS */
+.exc{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border-radius:7px;margin-bottom:6px;font-size:12px;font-weight:600;line-height:1.4}
+.exc-rd{background:#FDECEA;color:#8B1A0E}.exc-yw{background:#FEF9EB;color:#7A5000}
+
+/* INV GRID */
+.inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.inv-item{padding:9px 10px;border-radius:7px}
+.inv-item.low{background:#FDECEA;border-left:3px solid var(--danger)}.inv-item.over{background:#FEF9EB;border-left:3px solid var(--warn)}
+.inv-name{font-weight:700;font-size:12px;color:var(--text);margin-bottom:2px}
+.inv-days{font-size:11px;color:var(--text-mid)}
+.inv-section-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:7px}
+.inv-section-lbl.rd{color:var(--danger)}.inv-section-lbl.yw{color:var(--warn)}
+
+/* RETAIL ITEM */
+.retail-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #F0F0F0}
+.retail-item:last-child{border-bottom:none}
+.retail-name{font-weight:600;font-size:13px}
+.retail-tag{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px}
+.retail-tag.gr{color:var(--good)}.retail-tag.rd{color:var(--danger)}
+.retail-right{text-align:right}
+.retail-units{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900}
+.trend-up{font-size:11px;font-weight:700;color:var(--good)}.trend-dn{font-size:11px;font-weight:700;color:var(--danger)}
+
+/* FC SUMMARY */
+.fc-box{background:#FEF9EB;border:1px solid #FFE69C;border-radius:var(--rs);padding:11px 13px;margin-top:10px;font-size:12px;color:#5C3D00;line-height:1.5}
+
+/* SCORECARDS */
+.mgr-card{background:var(--white);border-radius:var(--rs);margin-bottom:10px;padding:13px;box-shadow:var(--shadow)}
+.mgr-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.mgr-name{font-weight:700;font-size:14px}
+.mgr-sub{font-size:11px;color:var(--text-light)}
+.mgr-score{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900}
+.score-row{margin-bottom:7px}
+.score-row-lbl{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+.score-lbl{color:var(--text-mid);font-weight:600}.score-num{font-weight:800}
+.score-bar{height:5px;background:#EDEDED;border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
+.fill-gr{background:var(--good)}.fill-yw{background:var(--warn)}.fill-rd{background:var(--danger)}
+.top-banner{background:#E6F4EA;border:1px solid #4CAF50;border-radius:8px;padding:8px 11px;margin-bottom:10px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#1B5E20}
+
+/* ALERTS */
+.priority-lbl{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:4px;margin-bottom:8px}
+.p-crit{background:#C0392B;color:#fff}.p-high{background:#E67E22;color:#fff}.p-med{background:#F4C300;color:#333}.p-low{background:#1565C0;color:#fff}
+.alert-item{background:var(--white);border-radius:10px;padding:11px 13px;margin-bottom:8px;box-shadow:var(--shadow);border-left:4px solid;display:flex;gap:9px;align-items:flex-start}
+.alert-item.crit{border-color:#C0392B}.alert-item.high{border-color:#E67E22}.alert-item.med{border-color:#F4C300}.alert-item.low{border-color:#1565C0}
+.alert-icon{font-size:16px;margin-top:1px;flex-shrink:0}
+.alert-title{font-weight:700;font-size:13px;margin-bottom:3px}
+.alert-desc{font-size:11px;color:var(--text-mid);line-height:1.4}
+.alert-store{display:inline-block;margin-top:5px;background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px}
+.priority-section{margin-bottom:14px}
+
+/* WEEKLY */
+.ranking-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #F5F5F5}
+.ranking-item:last-child{border-bottom:none}
+.rank-pos{font-size:14px;width:22px;text-align:center}
+.rank-name{font-size:13px;font-weight:700;flex:1}
+.rank-val{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900}
+.performer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.perf-card{border-radius:var(--rs);padding:13px}
+.perf-card.top{background:#E6F4EA;border:1px solid #4CAF50}
+.perf-card.attn{background:#FDECEA;border:1px solid #E53935}
+.perf-icon{font-size:20px;margin-bottom:4px}
+.perf-tag{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.perf-tag.gr{color:#145A24}.perf-tag.rd{color:#6E1212}
+.perf-name{font-size:16px;font-weight:700;margin-bottom:6px}
+.perf-name.gr{color:#145A24}.perf-name.rd{color:#6E1212}
+.perf-list{font-size:11px;line-height:1.6}
+.perf-list.gr{color:#145A24}.perf-list.rd{color:#6E1212}
+.weight-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #F5F5F5}
+.weight-row:last-child{border-bottom:none}
+.weight-val{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--green)}
+
+/* MORNING BANNER */
+.morning-banner{background:linear-gradient(150deg,var(--green-dark),var(--green));border-radius:var(--rs);padding:12px 14px;margin-bottom:12px;color:#fff}
+.morning-title{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;margin-bottom:2px}
+.morning-sub{font-size:11px;opacity:0.8}
+
+/* INSIGHTS */
+.insight-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #F0F0F0;align-items:flex-start}
+.insight-item:last-child{border-bottom:none}
+.insight-num{background:var(--green);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;margin-top:1px}
+.insight-body{flex:1}
+.insight-title{font-weight:700;font-size:13px;color:var(--text);display:block;margin-bottom:2px}
+.insight-text{font-size:12px;color:var(--text-mid);line-height:1.5}
+
+/* NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--white);border-top:1px solid #E0E0E0;display:flex;z-index:200;box-shadow:0 -3px 14px rgba(0,0,0,0.07)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 6px;cursor:pointer;border:none;background:transparent;color:var(--text-light);-webkit-tap-highlight-color:transparent;transition:color 0.15s}
+.nav-btn.active{color:var(--green)}
+.nav-icon-wrap{width:36px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:2px;transition:background 0.15s}
+.nav-btn.active .nav-icon-wrap{background:var(--green-light)}
+.nav-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="brand">
+      <div class="brand-icon">QSR</div>
+      <div class="brand-name">6-Store Portfolio</div>
+    </div>
+    <div class="alert-pill">🚨 5 Alerts</div>
+  </div>
+  <div class="hdr-sub">Executive Dashboard &bull; Week of June 1, 2025</div>
+</header>
+
+<main class="content">
+
+<!-- TAB 1: OVERVIEW -->
+<section id="tab-overview" class="section active">
+
+  <div class="morning-banner">
+    <div class="morning-title">📊 Morning Executive Summary</div>
+    <div class="morning-sub">6-Store Performance Overview — Delivered 6:00 AM</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi gr">
+      <div class="kpi-lbl">Total Sales</div>
+      <div class="kpi-val">$31.1K</div>
+      <div class="kpi-sub up">↑ +3.2% vs last week</div>
+    </div>
+    <div class="kpi yw">
+      <div class="kpi-lbl">Avg Labor %</div>
+      <div class="kpi-val">28.2%</div>
+      <div class="kpi-sub yw">⚠ Monitor</div>
+    </div>
+    <div class="kpi yw">
+      <div class="kpi-lbl">Avg Food Cost</div>
+      <div class="kpi-val">30.1%</div>
+      <div class="kpi-sub yw">⚠ Monitor</div>
+    </div>
+    <div class="kpi gr">
+      <div class="kpi-lbl">Waste %</div>
+      <div class="kpi-val">1.4%</div>
+      <div class="kpi-sub up">✅ On Target</div>
+    </div>
+  </div>
+
+  <div class="risk-banner">
+    <div>
+      <div class="risk-lbl">Overall Portfolio Risk</div>
+      <div style="font-size:11px;color:#7A5000;margin-top:2px">Labor &amp; Food Cost need attention</div>
+    </div>
+    <div class="risk-val">⚠ MODERATE</div>
+  </div>
+
+  <div class="ai-box">
+    <div class="ai-lbl">🤖 AI Summary</div>
+    <div class="ai-text">Overall sales increased 3.2% vs last week. Store 4 exceeded labor goals by 5.7% and food cost by 2.5%. Store 2 labor costs remain elevated for the third consecutive day. Recommend reviewing scheduling and staffing levels.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <span class="card-title">Store Status Snapshot</span>
+      <span style="font-size:10px;color:var(--text-light)">Tap to expand</span>
+    </div>
+    <div class="card-body">
+
+      <div class="store-card" onclick="toggleStore(this)">
+        <div class="store-hdr">
+          <div class="store-info">
+            <div class="store-num">1</div>
+            <div><div class="store-name">Store 1</div><div class="store-sales">$5,421 sales</div></div>
+          </div>
+          <div class="store-right"><span class="badge badge-gr">✅ Good</span><span class="chevron">▾</span></div>
+        </div>
+        <div class="store-details">
+          <div class="store-metrics">
+            <div class="metric"><div class="metric-lbl">Labor %</div><div class="metric-val gr">24.1%</div></div>
+            <div class="metric"><div class="metric-lbl">Food Cost</div><div class="metric-val gr">29.5%</div></div>
+            <div class="metric"><div class="metric-lbl">Status</div><div class="metric-val gr">✅</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-card" onclick="toggleStore(this)">
+        <div class="store-hdr">
+          <div class="store-info">
+            <div class="store-num" style="background:var(--warn)">2</div>
+            <div><div class="store-name">Store 2</div><div class="store-sales">$4,983 sales</div></div>
+          </div>
+          <div class="store-right"><span class="badge badge-yw">⚠ Labor High</span><span class="chevron">▾</span></div>
+        </div>
+        <div class="store-details">
+          <div class="store-metrics">
+            <div class="metric"><div class="metric-lbl">Labor %</div><div class="metric-val yw">31.8%</div></div>
+            <div class="metric"><div class="metric-lbl">Food Cost</div><div class="metric-val gr">30.2%</div></div>
+            <div class="metric"><div class="metric-lbl">Status</div><div class="metric-val yw">⚠</div></div>
+          </div>
+          <div class="store-note note-yw">⚠ Labor elevated 3rd consecutive day — review schedule</div>
+        </div>
+      </div>
+
+      <div class="store-card" onclick="toggleStore(this)">
+        <div class="store-hdr">
+          <div class="store-info">
+            <div class="store-num">3</div>
+            <div><div class="store-name">Store 3 🏆</div><div class="store-sales">$6,104 sales</div></div>
+          </div>
+          <div class="store-right"><span class="badge badge-gr">✅ Good</span><span class="chevron">▾</span></div>
+        </div>
+        <div class="store-details">
+          <div class="store-metrics">
+            <div class="metric"><div class="metric-lbl">Labor %</div><div class="metric-val gr">25.3%</div></div>
+            <div class="metric"><div class="metric-lbl">Food Cost</div><div class="metric-val gr">28.9%</div></div>
+            <div class="metric"><div class="metric-lbl">Status</div><div class="metric-val gr">✅</div></div>
+          </div>
+          <div class="store-note note-gr">🏆 Top revenue performer this week</div>
+        </div>
+      </div>
+
+      <div class="store-card" onclick="toggleStore(this)">
+        <div class="store-hdr">
+          <div class="store-info">
+            <div class="store-num" style="background:var(--danger)">4</div>
+            <div><div class="store-name">Store 4</div><div class="store-sales">$3,956 sales</div></div>
+          </div>
+          <div class="store-right"><span class="badge badge-rd">🔴 Attention</span><span class="chevron">▾</span></div>
+        </div>
+        <div class="store-details">
+          <div class="store-metrics">
+            <div class="metric"><div class="metric-lbl">Labor %</div><div class="metric-val rd">35.7%</div></div>
+            <div class="metric"><div class="metric-lbl">Food Cost</div><div class="metric-val rd">32.5%</div></div>
+            <div class="metric"><div class="metric-lbl">Overage</div><div class="metric-val rd">$146</div></div>
+          </div>
+          <div class="store-note note-rd">🔴 Labor 5.7% above target. Food cost 2.5% above. Immediate action required.</div>
+        </div>
+      </div>
+
+      <div class="store-card" onclick="toggleStore(this)">
+        <div class="store-hdr">
+          <div class="store-info">
+            <div class="store-num">5</div>
+            <div><div class="store-name">Store 5 ⭐</div><div class="store-sales">$5,887 sales</div></div>
+          </div>
+          <div class="store-right"><span class="badge badge-gr">✅ Good</span><span class="chevron">▾</span></div>
+        </div>
+        <div class="store-details">
+          <div class="store-metrics">
+            <div class="metric"><div class="metric-lbl">Labor %</div><div class="metric-val gr">24.8%</div></div>
+            <div class="metric"><div class="metric-lbl">Food Cost</div><div class="metric-val gr">29.1%</div></div>
+            <div class="metric"><div class="metric-lbl">Status</div><div class="metric-val gr">✅</div></div>
+          </div>
+          <div class="store-note note-gr">⭐ Lowest labor % — strong operational control</div>
+        </div>
+      </div>
+
+      <div class="store-card" onclick="toggleStore(this)">
+        <div class="store-hdr">
+          <div class="store-info">
+            <div class="store-num">6</div>
+            <div><div class="store-name">Store 6</div><div class="store-sales">$4,765 sales</div></div>
+          </div>
+          <div class="store-right"><span class="badge badge-gr">✅ Good</span><span class="chevron">▾</span></div>
+        </div>
+        <div class="store-details">
+          <div class="store-metrics">
+            <div class="metric"><div class="metric-lbl">Labor %</div><div class="metric-val gr">27.4%</div></div>
+            <div class="metric"><div class="metric-lbl">Food Cost</div><div class="metric-val yw">30.4%</div></div>
+            <div class="metric"><div class="metric-lbl">Status</div><div class="metric-val gr">✅</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">5 Key Insights</span></div>
+    <div class="card-body">
+      <div class="insight-item">
+        <div class="insight-num">1</div>
+        <div class="insight-body"><span class="insight-title">Sales Performance</span><span class="insight-text">Portfolio up 3.2% vs last week. Stores 3 &amp; 5 leading revenue performance this period.</span></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-num">2</div>
+        <div class="insight-body"><span class="insight-title">Labor Management</span><span class="insight-text">Store 2 shows sustained labor pressure. Store 4 significantly exceeds targets and requires schedule optimization.</span></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-num">3</div>
+        <div class="insight-body"><span class="insight-title">Food Cost &amp; Waste</span><span class="insight-text">Slightly above target. Key drivers: protein variance, bread overproduction, inventory adjustments. Waste controlled at 1.4%.</span></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-num">4</div>
+        <div class="insight-body"><span class="insight-title">Inventory &amp; Trends</span><span class="insight-text">Steak &amp; Tuna variances need investigation. Poppi Drinks leading retail growth at +22.9%.</span></div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-num">5</div>
+        <div class="insight-body"><span class="insight-title">Loss Prevention</span><span class="insight-text">Void rate 3.8% vs 1.2% company average. 7 refunds from same employee flagged for audit.</span></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- TAB 2: INVENTORY -->
+<section id="tab-inventory" class="section">
+
+  <div class="sec-title">Inventory &amp; Food Cost</div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">🥩 Protein Usage Report</span></div>
+    <div class="card-body-np">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Protein</th><th>Begin</th><th>Rcvd</th><th>Used</th><th>End</th><th>Var%</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Turkey</td><td>45</td><td>20</td><td>32</td><td>33</td><td class="var-gr">0.0%</td></tr>
+            <tr><td>Ham</td><td>40</td><td>15</td><td>28</td><td>27</td><td class="var-gr">-0.5%</td></tr>
+            <tr><td><b>Steak</b></td><td>32</td><td>25</td><td>36</td><td>21</td><td class="var-rd">+1.8% 🚨</td></tr>
+            <tr><td>Roast Beef</td><td>18</td><td>10</td><td>15</td><td>13</td><td class="var-gr">0.0%</td></tr>
+            <tr><td>Rot. Chicken</td><td>35</td><td>20</td><td>34</td><td>21</td><td class="var-yw">+0.8% ⚠</td></tr>
+            <tr><td>Chkn Strips</td><td>28</td><td>15</td><td>25</td><td>18</td><td class="var-yw">+0.6%</td></tr>
+            <tr><td>Bacon</td><td>12</td><td>10</td><td>14</td><td>8</td><td class="var-gr">0.0%</td></tr>
+            <tr><td>Salami</td><td>18</td><td>8</td><td>16</td><td>10</td><td class="var-gr">+0.3%</td></tr>
+            <tr><td>Pepperoni</td><td>15</td><td>10</td><td>14</td><td>11</td><td class="var-gr">0.0%</td></tr>
+            <tr><td>Meatballs</td><td>30bg</td><td>15bg</td><td>28bg</td><td>17bg</td><td class="var-yw">+0.4%</td></tr>
+            <tr><td><b>Tuna</b></td><td>24bt</td><td>10bt</td><td>22bt</td><td>12bt</td><td class="var-rd">+1.2% 🚨</td></tr>
+            <tr><td>Cold Cut</td><td>20</td><td>10</td><td>18</td><td>12</td><td class="var-gr">0.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">🚨 Exception Alerts</span></div>
+    <div class="card-body">
+      <div class="exc exc-rd">🚨 Steak variance exceeds target — investigate portion control immediately</div>
+      <div class="exc exc-rd">🚨 Tuna usage trending higher than sales mix indicates</div>
+      <div class="exc exc-yw">⚠ Rotisserie Chicken usage increasing for 3rd consecutive week</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">📦 Inventory Risk Alerts</span></div>
+    <div class="card-body">
+      <div class="inv-section-lbl rd">⬇ Low Stock — Order Now</div>
+      <div class="inv-grid" style="margin-bottom:12px">
+        <div class="inv-item low"><div class="inv-name">🦃 Turkey</div><div class="inv-days">3 days remaining</div></div>
+        <div class="inv-item low"><div class="inv-name">🥓 Bacon</div><div class="inv-days">2 days remaining</div></div>
+        <div class="inv-item low" style="grid-column:1/-1"><div class="inv-name">🍶 Bottled Drinks</div><div class="inv-days">4 days remaining</div></div>
+      </div>
+      <div class="inv-section-lbl yw">⬆ Overstock — Promote &amp; Move</div>
+      <div class="inv-grid">
+        <div class="inv-item over"><div class="inv-name">🧃 Juice Boxes</div><div class="inv-days">14-day supply</div></div>
+        <div class="inv-item over"><div class="inv-name">🍎 Applesauce</div><div class="inv-days">16-day supply</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">🛒 Retail Product Trends</span></div>
+    <div class="card-body">
+      <div class="retail-item">
+        <div><div class="retail-name">🍶 Bottled Drinks</div></div>
+        <div class="retail-right"><div class="retail-units">685</div><div class="trend-up">↑ +6.7% vs last week</div></div>
+      </div>
+      <div class="retail-item">
+        <div><div class="retail-name">✨ Poppi Drinks</div><div class="retail-tag gr">🏆 Top Growth Item</div></div>
+        <div class="retail-right"><div class="retail-units">118</div><div class="trend-up">↑ +22.9% vs last week</div></div>
+      </div>
+      <div class="retail-item">
+        <div><div class="retail-name">🧃 Juice Boxes</div><div class="retail-tag rd">Opportunity — Declining</div></div>
+        <div class="retail-right"><div class="retail-units">74</div><div class="trend-dn">↓ -7.5% vs last week</div></div>
+      </div>
+      <div class="retail-item">
+        <div><div class="retail-name">🍎 Applesauce</div></div>
+        <div class="retail-right"><div class="retail-units">41</div><div class="trend-up">↑ +13.9% vs last week</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">🤖 AI Food Cost Summary</span></div>
+    <div class="card-body">
+      <div class="fc-box">Protein cost is currently <b>1.4% above target</b> due primarily to Steak, Tuna, and Rotisserie Chicken. Retail beverage sales improving, led by Poppi Drinks. Managers should focus on protein portion compliance, inventory rotation, and increasing sales of slower-moving retail products.</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- TAB 3: SCORECARDS -->
+<section id="tab-scores" class="section">
+
+  <div class="sec-title">Manager Scorecards</div>
+
+  <div class="top-banner">🏆 Top Performer: Store 5 — Highest sales growth, Lowest labor %, Lowest waste</div>
+
+  <div class="mgr-card" style="border:2px solid #4CAF50">
+    <div class="mgr-hdr">
+      <div><div class="mgr-name">Store 5 Manager</div><div class="mgr-sub" style="color:var(--good)">⭐ Top Performer This Week</div></div>
+      <div class="mgr-score" style="color:var(--good)">92</div>
+    </div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Sales</span><span class="score-num">95</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:95%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Labor</span><span class="score-num">92</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:92%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Food Cost</span><span class="score-num">91</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:91%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Cleanliness</span><span class="score-num">96</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:96%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Training</span><span class="score-num">90</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:90%"></div></div></div>
+  </div>
+
+  <div class="mgr-card">
+    <div class="mgr-hdr">
+      <div><div class="mgr-name">Store 3 Manager</div><div class="mgr-sub">Highest Revenue This Week</div></div>
+      <div class="mgr-score" style="color:var(--good)">90</div>
+    </div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Sales</span><span class="score-num">98</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:98%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Labor</span><span class="score-num">90</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:90%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Food Cost</span><span class="score-num">91</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:91%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Cleanliness</span><span class="score-num">88</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:88%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Training</span><span class="score-num">85</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:85%"></div></div></div>
+  </div>
+
+  <div class="mgr-card">
+    <div class="mgr-hdr">
+      <div><div class="mgr-name">Store 1 Manager</div><div class="mgr-sub">Stable Performance</div></div>
+      <div class="mgr-score" style="color:var(--good)">88</div>
+    </div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Sales</span><span class="score-num">87</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:87%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Labor</span><span class="score-num">91</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:91%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Food Cost</span><span class="score-num">89</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:89%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Cleanliness</span><span class="score-num">90</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:90%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Training</span><span class="score-num">85</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:85%"></div></div></div>
+  </div>
+
+  <div class="mgr-card">
+    <div class="mgr-hdr">
+      <div><div class="mgr-name">Store 6 Manager</div><div class="mgr-sub">Consistent &amp; Reliable</div></div>
+      <div class="mgr-score" style="color:var(--good)">86</div>
+    </div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Sales</span><span class="score-num">85</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:85%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Labor</span><span class="score-num">88</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:88%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Food Cost</span><span class="score-num">86</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:86%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Cleanliness</span><span class="score-num">87</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:87%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Training</span><span class="score-num">84</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:84%"></div></div></div>
+  </div>
+
+  <div class="mgr-card" style="border:1px solid #FFC107">
+    <div class="mgr-hdr">
+      <div><div class="mgr-name">Store 2 Manager</div><div class="mgr-sub" style="color:var(--warn)">⚠ Labor Concern — 3rd Consecutive Day</div></div>
+      <div class="mgr-score" style="color:var(--warn)">74</div>
+    </div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Sales</span><span class="score-num">80</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:80%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Labor</span><span class="score-num">62</span></div><div class="score-bar"><div class="score-fill fill-yw" style="width:62%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Food Cost</span><span class="score-num">78</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:78%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Cleanliness</span><span class="score-num">80</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:80%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Training</span><span class="score-num">75</span></div><div class="score-bar"><div class="score-fill fill-gr" style="width:75%"></div></div></div>
+  </div>
+
+  <div class="mgr-card" style="border:1px solid #E53935">
+    <div class="mgr-hdr">
+      <div><div class="mgr-name">Store 4 Manager</div><div class="mgr-sub" style="color:var(--danger)">🔴 Needs Immediate Attention</div></div>
+      <div class="mgr-score" style="color:var(--danger)">61</div>
+    </div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Sales</span><span class="score-num">65</span></div><div class="score-bar"><div class="score-fill fill-yw" style="width:65%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Labor</span><span class="score-num">45</span></div><div class="score-bar"><div class="score-fill fill-rd" style="width:45%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Food Cost</span><span class="score-num">58</span></div><div class="score-bar"><div class="score-fill fill-rd" style="width:58%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Cleanliness</span><span class="score-num">72</span></div><div class="score-bar"><div class="score-fill fill-yw" style="width:72%"></div></div></div>
+    <div class="score-row"><div class="score-row-lbl"><span class="score-lbl">Training</span><span class="score-num">68</span></div><div class="score-bar"><div class="score-fill fill-yw" style="width:68%"></div></div></div>
+  </div>
+
+</section>
+
+<!-- TAB 4: ALERTS -->
+<section id="tab-alerts" class="section">
+
+  <div class="sec-title">Alerts &amp; Actions</div>
+
+  <div class="priority-section">
+    <div class="priority-lbl p-crit">🔴 Critical — Next 24 Hours</div>
+    <div class="alert-item crit">
+      <div class="alert-icon">🚨</div>
+      <div>
+        <div class="alert-title">Labor &amp; Food Cost Overrun</div>
+        <div class="alert-desc">Labor at 35.7% vs 30% target. Food cost at 32.5% vs 30% target. Estimated labor overage: $146. Reduce evening coverage by one employee.</div>
+        <span class="alert-store">Store 4</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="priority-section">
+    <div class="priority-lbl p-high">🟠 High — Next 24–48 Hours</div>
+    <div class="alert-item high">
+      <div class="alert-icon">⚠️</div>
+      <div>
+        <div class="alert-title">Recurring Labor Overage</div>
+        <div class="alert-desc">Labor elevated for 3 consecutive days at 31.8%. Review schedule and reduce overstaffing patterns.</div>
+        <span class="alert-store">Store 2</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="priority-section">
+    <div class="priority-lbl p-med">🟡 Medium — This Week</div>
+    <div class="alert-item med">
+      <div class="alert-icon">🥩</div>
+      <div>
+        <div class="alert-title">Protein Inventory Variance</div>
+        <div class="alert-desc">Steak at +1.8% variance. Tuna at +1.2% variance. Investigate portion compliance and waste logging across all stores.</div>
+        <span class="alert-store">All Stores</span>
+      </div>
+    </div>
+    <div class="alert-item med">
+      <div class="alert-icon">💳</div>
+      <div>
+        <div class="alert-title">Suspicious Refund Activity</div>
+        <div class="alert-desc">7 refunds processed by same employee. Void rate 3.8% vs 1.2% company average. Full audit of POS transactions required.</div>
+        <span class="alert-store">Loss Prevention</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="priority-section">
+    <div class="priority-lbl p-low">🔵 Lower Priority — This Week</div>
+    <div class="alert-item low">
+      <div class="alert-icon">🍞</div>
+      <div>
+        <div class="alert-title">Bread Overproduction</div>
+        <div class="alert-desc">Improve bread forecasting accuracy. Reinforce protein portion control standards across stores.</div>
+        <span class="alert-store">Multiple Stores</span>
+      </div>
+    </div>
+    <div class="alert-item low">
+      <div class="alert-icon">🔧</div>
+      <div>
+        <div class="alert-title">Open Inspection Items</div>
+        <div class="alert-desc">Cooler repair and ceiling tile remain unresolved. Corrective actions must be submitted before deadline.</div>
+        <span class="alert-store">Facility</span>
+      </div>
+    </div>
+    <div class="alert-item low">
+      <div class="alert-icon">📦</div>
+      <div>
+        <div class="alert-title">Low Inventory — Reorder Now</div>
+        <div class="alert-desc">Turkey (3 days), Bacon (2 days), and Bottled Drinks (4 days) approaching stockout. Place orders immediately.</div>
+        <span class="alert-store">Inventory</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- TAB 5: WEEKLY -->
+<section id="tab-weekly" class="section">
+
+  <div class="sec-title">Weekly Owner Report</div>
+
+  <div class="performer-grid">
+    <div class="perf-card top">
+      <div class="perf-icon">🏆</div>
+      <div class="perf-tag gr">Top Performer</div>
+      <div class="perf-name gr">Store 5</div>
+      <div class="perf-list gr">✅ Highest sales growth<br>✅ Lowest labor %<br>✅ Lowest waste</div>
+    </div>
+    <div class="perf-card attn">
+      <div class="perf-icon">⚠️</div>
+      <div class="perf-tag rd">Needs Attention</div>
+      <div class="perf-name rd">Store 4</div>
+      <div class="perf-list rd">🔴 Labor high 4/7 days<br>🔴 Food cost high 3/7 days<br>🔴 Lowest revenue</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">📊 Sales Ranking</span><span style="font-size:10px;color:var(--text-light)">This Week</span></div>
+    <div class="card-body">
+      <div class="ranking-item"><span class="rank-pos">🥇</span><span class="rank-name">Store 3</span><span class="rank-val" style="color:var(--good)">$6,104</span></div>
+      <div class="ranking-item"><span class="rank-pos">🥈</span><span class="rank-name">Store 5</span><span class="rank-val">$5,887</span></div>
+      <div class="ranking-item"><span class="rank-pos">🥉</span><span class="rank-name">Store 1</span><span class="rank-val">$5,421</span></div>
+      <div class="ranking-item"><span class="rank-pos">4️⃣</span><span class="rank-name">Store 6</span><span class="rank-val">$4,765</span></div>
+      <div class="ranking-item"><span class="rank-pos">5️⃣</span><span class="rank-name">Store 2</span><span class="rank-val">$4,983</span></div>
+      <div class="ranking-item"><span class="rank-pos">6️⃣</span><span class="rank-name">Store 4</span><span class="rank-val" style="color:var(--danger)">$3,956</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">⚙️ Labor % Ranking</span><span style="font-size:10px;color:var(--text-light)">Lower = Better</span></div>
+    <div class="card-body">
+      <div class="ranking-item"><span class="rank-pos">🥇</span><span class="rank-name">Store 1</span><span class="rank-val" style="color:var(--good)">24.1%</span></div>
+      <div class="ranking-item"><span class="rank-pos">🥈</span><span class="rank-name">Store 5</span><span class="rank-val" style="color:var(--good)">24.8%</span></div>
+      <div class="ranking-item"><span class="rank-pos">🥉</span><span class="rank-name">Store 3</span><span class="rank-val" style="color:var(--good)">25.3%</span></div>
+      <div class="ranking-item"><span class="rank-pos">4️⃣</span><span class="rank-name">Store 6</span><span class="rank-val">27.4%</span></div>
+      <div class="ranking-item"><span class="rank-pos">5️⃣</span><span class="rank-name">Store 2</span><span class="rank-val" style="color:var(--warn)">31.8%</span></div>
+      <div class="ranking-item"><span class="rank-pos">6️⃣</span><span class="rank-name">Store 4</span><span class="rank-val" style="color:var(--danger)">35.7%</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">⚖️ Scorecard Category Weights</span></div>
+    <div class="card-body">
+      <div class="weight-row"><span>Labor Control</span><span class="weight-val">20%</span></div>
+      <div class="weight-row"><span>Food Cost Control</span><span class="weight-val">20%</span></div>
+      <div class="weight-row"><span>Waste Management</span><span class="weight-val">10%</span></div>
+      <div class="weight-row"><span>Protein Variance Control</span><span class="weight-val">10%</span></div>
+      <div class="weight-row"><span>Forecast Accuracy</span><span class="weight-val">10%</span></div>
+      <div class="weight-row"><span>Customer Satisfaction</span><span class="weight-val">10%</span></div>
+      <div class="weight-row"><span>Inspection Compliance</span><span class="weight-val">10%</span></div>
+      <div class="weight-row"><span>Loss Prevention</span><span class="weight-val">10%</span></div>
+    </div>
+  </div>
+
+  <div class="ai-box">
+    <div class="ai-lbl">🤖 Weekly Executive Summary</div>
+    <div class="ai-text">Portfolio delivering positive sales growth with controlled waste. Labor efficiency, food cost management, inventory variance, and loss-prevention indicators require focused attention. Store 4 represents the highest operational risk. Store 2 remains a recurring labor concern. Immediate corrective action in these areas will improve profitability and reduce overall risk exposure.</div>
+  </div>
+
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('overview',this)">
+    <div class="nav-icon-wrap">📊</div><span class="nav-lbl">Overview</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('inventory',this)">
+    <div class="nav-icon-wrap">🥩</div><span class="nav-lbl">Inventory</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('scores',this)">
+    <div class="nav-icon-wrap">📋</div><span class="nav-lbl">Scores</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('alerts',this)">
+    <div class="nav-icon-wrap">🚨</div><span class="nav-lbl">Alerts</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('weekly',this)">
+    <div class="nav-icon-wrap">📅</div><span class="nav-lbl">Weekly</span>
+  </button>
+</nav>
+
+<script>
+function switchTab(name,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+function toggleStore(card){
+  var d=card.querySelector('.store-details');
+  var c=card.querySelector('.chevron');
+  d.classList.toggle('open');
+  c.classList.toggle('open');
+}
+</script>
+</body>
+</html>
